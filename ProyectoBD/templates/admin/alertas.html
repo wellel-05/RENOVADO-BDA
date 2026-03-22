@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertas - Admin ElderCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="app-layout">
+
+    {% from 'admin/_sidebar.html' import sidebar_admin %}
+    {{ sidebar_admin('alertas') }}
+
+    <main class="main-content">
+        <header class="top-header">
+            <button class="icon-btn" id="menu-toggle" style="margin-right:15px;display:none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">Alertas del Sistema</h1>
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" placeholder="Buscar alerta por paciente o tipo...">
+            </div>
+            <div class="header-actions">
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="icon-btn" title="Cerrar sesion">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="alerts-container">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for cat, msg in mensajes %}
+                <div class="flash flash-{{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <span class="card-title">Total Alertas</span>
+                        <i class="fa-solid fa-bell card-icon"></i>
+                    </div>
+                    <div class="card-value">{{ total_alertas }}</div>
+                    <div class="card-indicator text-gray">En el sistema</div>
+                </div>
+                <div class="card summary-card critical-alert">
+                    <div class="card-header">
+                        <span class="card-title">Activas</span>
+                        <i class="fa-solid fa-circle-exclamation card-icon text-red"></i>
+                    </div>
+                    <div class="card-value text-red">{{ alertas_activas }}</div>
+                    <div class="card-indicator text-red">Requieren atencion</div>
+                </div>
+                <div class="card summary-card" style="border-left:4px solid var(--warning);">
+                    <div class="card-header">
+                        <span class="card-title">Revisadas</span>
+                        <i class="fa-solid fa-triangle-exclamation card-icon" style="color:var(--warning);"></i>
+                    </div>
+                    <div class="card-value" style="color:var(--warning);">{{ alertas_revisadas }}</div>
+                    <div class="card-indicator text-gray">En monitoreo</div>
+                </div>
+                <div class="card summary-card" style="border-left:4px solid var(--success);">
+                    <div class="card-header">
+                        <span class="card-title">Cerradas</span>
+                        <i class="fa-solid fa-circle-check card-icon text-green"></i>
+                    </div>
+                    <div class="card-value text-green">{{ alertas_cerradas }}</div>
+                    <div class="card-indicator text-green">Atendidas</div>
+                </div>
+            </div>
+
+            <div class="alerts-main-grid">
+
+                <!-- Tabla de alertas de BD -->
+                <div class="card">
+                    <div class="section-header">
+                        <h3 class="section-title">Alertas Activas (Global)</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th><th>Tipo de Alerta</th>
+                                    <th>Fecha</th><th>Severidad</th><th>Accion</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if alertas and alertas|length > 0 %}
+                                {% for a in alertas %}
+                                <tr>
+                                    <td>
+                                        <div class="patient-cell">
+                                            <i class="fa-solid fa-user-injured" style="color:#6B7280;"></i>
+                                            {{ a.nombre }} {{ a.apellidos }}
+                                        </div>
+                                    </td>
+                                    <td>{{ a.tipo_alerta }}</td>
+                                    <td style="font-size:12px;color:#6B7280;">
+                                        {{ a.fecha_generacion.strftime('%d/%m/%Y %H:%M') }}
+                                    </td>
+                                    <td>
+                                        {% if a.nivel_severidad == 'Grave' %}
+                                            <span class="risk-badge risk-high">CRITICA</span>
+                                        {% elif a.nivel_severidad == 'Moderado' %}
+                                            <span class="risk-badge risk-moderate">MODERADA</span>
+                                        {% else %}
+                                            <span class="risk-badge risk-low">{{ a.nivel_severidad }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('admin.admin_cerrar_alerta', id_alerta=a.id_alerta) }}">
+                                            <button type="submit" class="action-btn">
+                                                <i class="fa-solid fa-check"></i> Cerrar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr><td colspan="5" style="text-align:center;color:#6B7280;padding:32px;">No hay alertas activas</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Grafica estatica -->
+                <div class="card section-chart-trend">
+                    <div class="section-header">
+                        <div>
+                            <h3 class="section-title">Tendencia de Alertas</h3>
+                            <p class="section-subtitle">Ultimos 7 dias</p>
+                        </div>
+                    </div>
+                    <div class="bar-chart-container">
+                        <div class="bar-group"><div class="bar" style="height:40%;background-color:var(--success);"></div><span class="bar-label">Lun</span></div>
+                        <div class="bar-group"><div class="bar" style="height:60%;background-color:var(--success);"></div><span class="bar-label">Mar</span></div>
+                        <div class="bar-group"><div class="bar" style="height:30%;background-color:var(--success);"></div><span class="bar-label">Mie</span></div>
+                        <div class="bar-group"><div class="bar" style="height:80%;background-color:var(--warning);"></div><span class="bar-label">Jue</span></div>
+                        <div class="bar-group"><div class="bar" style="height:50%;background-color:var(--warning);"></div><span class="bar-label">Vie</span></div>
+                        <div class="bar-group"><div class="bar" style="height:90%;background-color:var(--danger);"></div><span class="bar-label">Sab</span></div>
+                        <div class="bar-group"><div class="bar" style="height:70%;background-color:var(--warning);"></div><span class="bar-label">Dom</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Accion completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

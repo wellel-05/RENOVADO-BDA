@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pacientes - ElderCare System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                <div class="logo-title">MENTAL HEALTH</div>
+                <div class="logo-subtitle">PORTAL MÉDICO</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.dashboard') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fa-solid fa-table-columns"></i></span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.pacientes') }}" class="nav-link active">
+                        <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+                        Mis Pacientes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.sesiones') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fa-solid fa-video"></i></span>
+                        Sesiones
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="user-profile">
+            <img src="https://picsum.photos/seed/sarah/100/100" alt="usuario" class="avatar">
+            <div class="user-info">
+                <h4>{{ session['nombre'] }}</h4>
+                <p>{{ session['especialidad'] }}</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="top-header">
+            <button class="icon-btn" id="menu-toggle" style="margin-right:15px;display:none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">Mis Pacientes</h1>
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" placeholder="Buscar paciente...">
+            </div>
+            <div class="header-actions">
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="icon-btn" title="Cerrar sesión">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="patients-container">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <span class="card-title">Total Pacientes</span>
+                        <i class="fa-solid fa-hospital-user card-icon"></i>
+                    </div>
+                    <div class="card-value">{{ pacientes|length }}</div>
+                    <div class="card-indicator text-green">
+                        <i class="fa-solid fa-database"></i> Registrados en el sistema
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Pacientes -->
+            <div class="card" style="margin-top:0;">
+                <div class="section-header" style="margin-bottom:16px;">
+                    <h3 class="section-title">Listado de Pacientes</h3>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Edad</th>
+                                <th>Sexo</th>
+                                <th>Diagnóstico</th>
+                                <th>Cuidador</th>
+                                <th>Expediente</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if pacientes and pacientes|length > 0 %}
+                            {% for p in pacientes %}
+                            <tr>
+                                <td style="font-family:monospace;font-size:12px;color:#6B7280;">
+                                    #P-{{ p.id_paciente }}
+                                </td>
+                                <td>
+                                    <div class="patient-cell">
+                                        <i class="fa-solid fa-user-injured" style="color:#6B7280;"></i>
+                                        <strong>{{ p.nombre }} {{ p.apellidos }}</strong>
+                                    </div>
+                                </td>
+                                <td>{{ p.edad | int }} años</td>
+                                <td>
+                                    {% if p.sexo == 'F' %}
+                                        <span class="badge badge-success">Femenino</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">Masculino</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ p.diagnostico_principal or 'Sin diagnóstico' }}</td>
+                                <td>{{ p.nombre_cuidador or 'Sin asignar' }}</td>
+                                <td>
+                                    <a href="{{ url_for('medico.ver_expediente', id_paciente=p.id_paciente) }}" class="btn-outline" style="padding: 5px 10px; font-size: 12px; display: inline-block;">
+                                        <i class="fa-solid fa-folder-open"></i> Abrir
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center;color:#6B7280;padding:32px;">
+                                    No hay pacientes registrados.
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Acción completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

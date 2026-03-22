@@ -1,0 +1,118 @@
+/* ─── LOGIN PAGE ─────────────────────────────────────────────── */
+.login-page {
+    background: linear-gradient(135deg, #1E3A5F 0%, #2E75B6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+}
+
+.login-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 40px 36px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.login-logo {
+    text-align: center;
+    font-size: 48px;
+    color: #2E75B6;
+    margin-bottom: 12px;
+}
+
+.login-title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1E3A5F;
+    margin-bottom: 4px;
+}
+
+.login-subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #6B7280;
+    margin-bottom: 32px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 6px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #1F2937;
+    background-color: #F9FAFB;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+    box-sizing: border-box;
+}
+
+.form-input:focus {
+    border-color: #2E75B6;
+    background-color: #FFFFFF;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    background-color: #1E3A5F;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 8px;
+}
+
+.btn-login:hover {
+    background-color: #152b45;
+}
+
+.helper-text {
+    margin-top: 24px;
+    padding: 14px;
+    background-color: #F0F5FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #374151;
+    text-align: center;
+    line-height: 1.8;
+}
+
+/* Flash messages */
+.flash {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.flash-error  { background-color: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
+.flash-exito  { background-color: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+.flash-success{ background-color: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }

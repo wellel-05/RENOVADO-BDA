@@ -1,0 +1,65 @@
+{% macro sidebar_admin(active='dashboard') %}
+<aside class="sidebar" id="sidebar">
+    <div>
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="logo-title">ELDERCARE</div>
+            <div class="logo-subtitle">PANEL ADMINISTRATIVO</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link {{ 'active' if active == 'dashboard' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_pacientes') }}" class="nav-link {{ 'active' if active == 'pacientes' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+                    Pacientes
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_alertas') }}" class="nav-link {{ 'active' if active == 'alertas' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-bell"></i></span>
+                    Alertas
+                    {% if alertas_count is defined and alertas_count > 0 %}
+                    <span class="badge-alert">{{ alertas_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_usuarios') }}" class="nav-link {{ 'active' if active == 'usuarios' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-user-gear"></i></span>
+                    Gestion de Usuarios
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_iot') }}" class="nav-link {{ 'active' if active == 'iot' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+                    Mapa de Monitoreo IoT
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_reportes') }}" class="nav-link {{ 'active' if active == 'reportes' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-file-medical-alt"></i></span>
+                    Reportes Clinicos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.admin_auditoria') }}" class="nav-link {{ 'active' if active == 'auditoria' }}">
+                    <span class="nav-icon"><i class="fa-solid fa-list-check"></i></span>
+                    Log de Auditoria
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="user-profile">
+        <img src="https://picsum.photos/seed/admin/100/100" alt="Admin" class="avatar">
+        <div class="user-info">
+            <h4>{{ session['nombre'] }}</h4>
+            <p>{{ session['especialidad'] }}</p>
+        </div>
+    </div>
+</aside>
+{% endmacro %}

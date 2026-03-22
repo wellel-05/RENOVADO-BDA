@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesiones Clínicas - ElderCare System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                <div class="logo-title">MENTAL HEALTH</div>
+                <div class="logo-subtitle">PORTAL MÉDICO</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.dashboard') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fa-solid fa-table-columns"></i></span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.pacientes') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+                        Mis Pacientes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.sesiones') }}" class="nav-link active">
+                        <span class="nav-icon"><i class="fa-solid fa-video"></i></span>
+                        Sesiones
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="user-profile">
+            <img src="https://picsum.photos/seed/sarah/100/100" alt="usuario" class="avatar">
+            <div class="user-info">
+                <h4>{{ session['nombre'] }}</h4>
+                <p>{{ session['especialidad'] }}</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="top-header">
+            <button class="icon-btn" id="menu-toggle" style="margin-right:15px;display:none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">Sesiones Clínicas</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('medico.nueva_sesion') }}" class="icon-btn" title="Nueva sesión" style="text-decoration:none;">
+                    <i class="fa-solid fa-plus"></i>
+                </a>
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="icon-btn" title="Cerrar sesión">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="sessions-container">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <span class="card-title">Total Sesiones</span>
+                        <i class="fa-solid fa-video card-icon"></i>
+                    </div>
+                    <div class="card-value">{{ sesiones|length }}</div>
+                    <div class="card-indicator text-gray">Registradas en el sistema</div>
+                </div>
+            </div>
+
+            <!-- Tabla de Sesiones -->
+            <div class="card" style="margin-top:0;">
+                <div class="section-header" style="margin-bottom:16px;">
+                    <h3 class="section-title">Mis Sesiones</h3>
+                    <a href="{{ url_for('medico.nueva_sesion') }}" class="table-header-link">
+                        <i class="fa-solid fa-plus"></i> Nueva Sesión
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Duración</th>
+                                <th>Estado Emocional</th>
+                                <th>Eliminar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if sesiones and sesiones|length > 0 %}
+                            {% for s in sesiones %}
+                            <tr>
+                                <td>
+                                    <div class="patient-cell">
+                                        <i class="fa-solid fa-user-injured" style="color:#6B7280;"></i>
+                                        {{ s.nombre }} {{ s.apellidos }}
+                                    </div>
+                                </td>
+                                <td>{{ s.fecha_sesion.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <span class="badge badge-success">{{ s.tipo_sesion }}</span>
+                                </td>
+                                <td>{{ s.duracion_min or '—' }} min</td>
+                                <td>
+                                    {% if s.estado_emoc_fin %}
+                                        {% if s.estado_emoc_fin >= 7 %}
+                                            <span class="badge badge-success">{{ s.estado_emoc_fin }}/10</span>
+                                        {% elif s.estado_emoc_fin >= 4 %}
+                                            <span class="badge badge-warning">{{ s.estado_emoc_fin }}/10</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">{{ s.estado_emoc_fin }}/10</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span style="color:#9CA3AF;">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST"
+                                          action="{{ url_for('medico.eliminar_sesion', id_sesion=s.id_sesion) }}"
+                                          onsubmit="return confirm('¿Estás seguro de eliminar esta sesión?');">
+                                        <button type="submit" class="btn-action-sm btn-action-danger">
+                                            <i class="fa-solid fa-trash"></i> Eliminar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center;color:#6B7280;padding:32px;">
+                                    No tienes sesiones registradas.
+                                    <a href="{{ url_for('medico.nueva_sesion') }}">Registrar una sesión</a>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Acción completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

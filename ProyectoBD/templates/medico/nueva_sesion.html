@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Sesión - ElderCare System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                <div class="logo-title">MENTAL HEALTH</div>
+                <div class="logo-subtitle">PORTAL MÉDICO</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.dashboard') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fa-solid fa-table-columns"></i></span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.pacientes') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+                        Mis Pacientes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('medico.sesiones') }}" class="nav-link active">
+                        <span class="nav-icon"><i class="fa-solid fa-video"></i></span>
+                        Sesiones
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="user-profile">
+            <img src="https://picsum.photos/seed/sarah/100/100" alt="usuario" class="avatar">
+            <div class="user-info">
+                <h4>{{ session['nombre'] }}</h4>
+                <p>{{ session['especialidad'] }}</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="top-header">
+            <button class="icon-btn" id="menu-toggle" style="margin-right:15px;display:none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">Registrar Nueva Sesión</h1>
+            <div class="header-actions">
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="icon-btn" title="Cerrar sesión">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="sessions-container">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+            <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="card">
+                <div class="section-header" style="margin-bottom:24px;">
+                    <h3 class="section-title">Datos de la Sesión</h3>
+                </div>
+
+                <form method="POST" action="{{ url_for('medico.insertar_sesion') }}">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Paciente *</label>
+                            <select name="id_paciente" class="form-input" required>
+                                <option value="">Selecciona un paciente...</option>
+                                {% for p in pacientes %}
+                                <option value="{{ p.id_paciente }}" {% if p.id_paciente==paciente_pre %}selected{% endif
+                                    %}>
+                                    {{ p.nombre }} {{ p.apellidos }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Fecha y Hora *</label>
+                            <input type="datetime-local" name="fecha_sesion" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Sesión *</label>
+                            <select name="tipo_sesion" class="form-input" required>
+                                <option value="">Selecciona tipo...</option>
+                                <option value="Individual">Individual</option>
+                                <option value="Grupal">Grupal</option>
+                                <option value="Virtual">Virtual</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Duración (minutos)</label>
+                            <input type="number" name="duracion_min" class="form-input" placeholder="Ej. 50" min="1"
+                                max="480">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Estado Emocional al Inicio (1-10)</label>
+                            <input type="number" name="emoc_inicio" class="form-input" placeholder="1 al 10" min="1"
+                                max="10">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Estado Emocional al Final (1-10)</label>
+                            <input type="number" name="emoc_fin" class="form-input" placeholder="1 al 10" min="1"
+                                max="10">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:24px;">
+                        <label class="form-label">Notas Clínicas</label>
+                        <textarea name="notas_clinicas" class="form-input" rows="4"
+                            placeholder="Observaciones de la sesión..."></textarea>
+                    </div>
+
+                    <div class="form-actions-right">
+                        <a href="{{ url_for('medico.sesiones') }}" class="btn-action-sm" style="text-decoration:none;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn-action-sm btn-action-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Sesión
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Acción completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

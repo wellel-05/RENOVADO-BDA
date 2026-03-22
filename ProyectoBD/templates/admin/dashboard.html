@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrativo - ElderCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="app-layout">
+
+    {% from 'admin/_sidebar.html' import sidebar_admin %}
+    {{ sidebar_admin('dashboard') }}
+
+    <main class="main-content">
+        <header class="top-header">
+            <button class="icon-btn" id="menu-toggle" style="margin-right:15px;display:none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">Dashboard Administrativo</h1>
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" placeholder="Buscar en el sistema...">
+            </div>
+            <div class="header-actions">
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="icon-btn" title="Cerrar sesion">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+        <div style="padding:0 32px;">
+            {% for cat, msg in mensajes %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="admin-container">
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <span class="card-title">Pacientes Activos</span>
+                        <i class="fa-solid fa-users card-icon"></i>
+                    </div>
+                    <div class="card-value">{{ total_pacientes }}</div>
+                    <div class="card-indicator text-green">
+                        <i class="fa-solid fa-database"></i> En el sistema
+                    </div>
+                </div>
+                <div class="card summary-card critical-alert">
+                    <div class="card-header">
+                        <span class="card-title">Alertas Criticas</span>
+                        <i class="fa-solid fa-triangle-exclamation card-icon text-red"></i>
+                    </div>
+                    <div class="card-value text-red">{{ total_alertas }}</div>
+                    <div class="card-indicator text-red">
+                        <i class="fa-solid fa-circle-exclamation"></i> Requieren atencion
+                    </div>
+                </div>
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <span class="card-title">Sesiones del Dia</span>
+                        <i class="fa-solid fa-video card-icon"></i>
+                    </div>
+                    <div class="card-value">{{ total_sesiones }}</div>
+                    <div class="card-indicator text-gray">
+                        <i class="fa-regular fa-clock"></i> Registradas hoy
+                    </div>
+                </div>
+                <div class="card summary-card" style="border-left:4px solid var(--info);">
+                    <div class="card-header">
+                        <span class="card-title">Profesionales Activos</span>
+                        <i class="fa-solid fa-user-doctor card-icon" style="color:var(--info);"></i>
+                    </div>
+                    <div class="card-value" style="color:var(--info);">{{ total_profesionales }}</div>
+                    <div class="card-indicator text-green">
+                        <i class="fa-solid fa-check"></i> En el sistema
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart + Live sessions -->
+            <div class="admin-grid-2">
+                <div class="card section-chart-trend">
+                    <div class="section-header">
+                        <div>
+                            <h3 class="section-title">Tendencia de Alertas Global</h3>
+                            <p class="section-subtitle">Alertas por categoria (Ultimos 7 dias)</p>
+                        </div>
+                    </div>
+                    <div class="bar-chart-container">
+                        <div class="bar-group"><div class="bar" style="height:30%;background-color:var(--warning);"></div><span class="bar-label">Lun</span></div>
+                        <div class="bar-group"><div class="bar" style="height:45%;background-color:var(--warning);"></div><span class="bar-label">Mar</span></div>
+                        <div class="bar-group"><div class="bar" style="height:35%;background-color:var(--success);"></div><span class="bar-label">Mie</span></div>
+                        <div class="bar-group"><div class="bar" style="height:60%;background-color:var(--warning);"></div><span class="bar-label">Jue</span></div>
+                        <div class="bar-group"><div class="bar" style="height:50%;background-color:var(--warning);"></div><span class="bar-label">Vie</span></div>
+                        <div class="bar-group"><div class="bar" style="height:75%;background-color:var(--danger);"></div><span class="bar-label">Sab</span></div>
+                        <div class="bar-group"><div class="bar" style="height:40%;background-color:var(--success);"></div><span class="bar-label">Dom</span></div>
+                    </div>
+                </div>
+
+                <div class="card section-live-sessions">
+                    <div class="section-header">
+                        <h3 class="section-title">Sesiones en Vivo</h3>
+                        <a href="{{ url_for('admin.sesiones') }}" class="table-header-link">Ver Monitor</a>
+                    </div>
+                    <div class="live-sessions-list">
+                        {% if sesiones_hoy and sesiones_hoy|length > 0 %}
+                        {% for s in sesiones_hoy %}
+                        <div class="live-item">
+                            <div class="live-avatar">
+                                <img src="https://picsum.photos/seed/doc{{ loop.index }}/40/40" class="avatar" alt="Doc">
+                                <div class="live-indicator"></div>
+                            </div>
+                            <div class="live-info">
+                                <div class="live-doc">{{ s.prof_nombre }} {{ s.prof_apellidos }}</div>
+                                <div class="live-patient">con {{ s.pac_nombre }} {{ s.pac_apellidos }}</div>
+                            </div>
+                            <div class="live-time">{{ s.tipo_sesion }}</div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p style="color:#6B7280;font-size:14px;margin-top:16px;">No hay sesiones registradas hoy.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alertas + Auditoria -->
+            <div class="admin-grid-2">
+                <div class="card">
+                    <div class="section-header">
+                        <h3 class="section-title">Alertas Recientes</h3>
+                        <a href="{{ url_for('admin.admin_alertas') }}" class="table-header-link">Ver Todo</a>
+                    </div>
+                    <table class="custom-table">
+                        <thead>
+                            <tr><th>Paciente</th><th>Tipo</th><th>Fecha</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody>
+                            {% if alertas and alertas|length > 0 %}
+                            {% for a in alertas %}
+                            <tr>
+                                <td><div class="patient-cell"><i class="fa-solid fa-user-injured" style="color:#6B7280;"></i> {{ a.nombre }} {{ a.apellidos }}</div></td>
+                                <td>{{ a.tipo_alerta }}</td>
+                                <td style="font-size:12px;color:#6B7280;">{{ a.fecha_generacion.strftime('%d/%m %H:%M') }}</td>
+                                <td>
+                                    {% if a.nivel_severidad == 'Grave' %}<span class="risk-badge risk-high">{{ a.nivel_severidad }}</span>
+                                    {% elif a.nivel_severidad == 'Moderado' %}<span class="risk-badge risk-moderate">{{ a.nivel_severidad }}</span>
+                                    {% else %}<span class="risk-badge risk-low">{{ a.nivel_severidad }}</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr><td colspan="4" style="text-align:center;color:#6B7280;padding:24px;">No hay alertas activas</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="section-header">
+                        <h3 class="section-title">Profesionales del Sistema</h3>
+                    </div>
+                    <table class="custom-table audit-table">
+                        <thead>
+                            <tr><th>Nombre</th><th>Especialidad</th><th>Sesiones</th></tr>
+                        </thead>
+                        <tbody>
+                            {% if profesionales and profesionales|length > 0 %}
+                            {% for pr in profesionales %}
+                            <tr>
+                                <td><strong>{{ pr.nombre }} {{ pr.apellidos }}</strong></td>
+                                <td><span class="badge badge-success">{{ pr.especialidad }}</span></td>
+                                <td>{{ pr.total_sesiones }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr><td colspan="3" style="text-align:center;color:#6B7280;padding:24px;">Sin datos</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Accion completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

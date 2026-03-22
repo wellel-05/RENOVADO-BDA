@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente Clínico - ElderCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="app-layout">
+
+    <main class="main-content" style="margin-left: 0; padding: 40px;">
+        <header class="top-header" style="background: transparent; box-shadow: none; margin-bottom: 20px; padding: 0;">
+            <a href="{{ url_for('medico.pacientes') }}" class="btn-outline" style="border: none; color: #6B7280;">
+                <i class="fa-solid fa-arrow-left"></i> Volver a Mis Pacientes
+            </a>
+            <h1 class="page-title" style="margin-left: 20px;">Expediente Clínico #P-{{ paciente.id_paciente }}</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('medico.nueva_sesion', paciente_pre=paciente.id_paciente) }}" class="btn-cta"
+                    style="padding: 10px 20px; font-size: 0.9rem; background: var(--primary); color: white;">
+                    <i class="fa-solid fa-plus"></i> Nueva Sesión
+                </a>
+            </div>
+        </header>
+
+        <div class="admin-grid-2">
+            <div class="card">
+                <div class="section-header">
+                    <h3 class="section-title"><i class="fa-solid fa-address-card text-primary"></i> Datos Generales</h3>
+                </div>
+                <div style="font-size: 1.1rem; line-height: 1.8;">
+                    <p><strong>Paciente:</strong> {{ paciente.nombre }} {{ paciente.apellidos }}</p>
+                    <p><strong>Edad:</strong> {{ paciente.edad }} años | <strong>Sexo:</strong> {{ 'Femenino' if
+                        paciente.sexo == 'F' else 'Masculino' }}</p>
+                    <p><strong>CURP:</strong> {{ paciente.curp or 'No registrado' }}</p>
+                    <p><strong>Diagnóstico Principal:</strong> <span class="badge badge-warning">{{
+                            paciente.diagnostico_principal or 'Sin asignar' }}</span></p>
+                    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #E5E7EB;">
+                    <p><strong>Cuidador Asignado:</strong> {{ paciente.nombre_cuidador or 'Ninguno' }}</p>
+                    <p><strong>Tel. Emergencia:</strong> {{ paciente.tel_cuidador or 'No registrado' }}</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h3 class="section-title"><i class="fa-solid fa-chart-line text-success"></i> Evolución Emocional
+                    </h3>
+                    <p style="font-size: 12px; color: #6B7280;">Últimas sesiones (Escala 1-10)</p>
+                </div>
+                <div>
+                    <canvas id="evolucionChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fa-solid fa-book-medical"></i> Historial de Sesiones</h3>
+            </div>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Duración</th>
+                        <th>Emoción Inicial</th>
+                        <th>Emoción Final</th>
+                        <th>Notas Clínicas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if sesiones %}
+                    {% for s in sesiones %}
+                    <tr>
+                        <td>{{ s.fecha_sesion.strftime('%d/%m/%Y') if s.fecha_sesion else '' }}</td>
+                        <td><span class="badge badge-success">{{ s.tipo_sesion }}</span></td>
+                        <td>{{ s.duracion_min }} min</td>
+                        <td style="text-align: center;">{{ s.estado_emoc_inicio }}/10</td>
+                        <td style="text-align: center;"><strong>{{ s.estado_emoc_fin }}/10</strong></td>
+                        <td style="font-size: 13px; color: #4B5563;">{{ s.notas_clinicas or 'Sin notas' }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 20px;">No hay sesiones registradas para este
+                            paciente.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Extraer datos de las sesiones que mandamos desde Flask
+            const sesiones = [
+                {% for s in sesiones | reverse %}
+                    { fecha: "{{ s.fecha_sesion.strftime('%d/%m') if s.fecha_sesion else '' }}", fin: {{ s.estado_emoc_fin or 0 }} },
+            {% endfor %}
+            ];
+
+        if (sesiones.length > 0) {
+            const ctx = document.getElementById('evolucionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sesiones.map(s => s.fecha),
+                    datasets: [{
+                        label: 'Estado Emocional (Al terminar)',
+                        data: sesiones.map(s => s.fin),
+                        borderColor: '#10B981', // Verde
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3 // Suaviza las curvas
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { min: 0, max: 10 } } // Escala estricta del 0 al 10
+                }
+            });
+        }
+        });
+    </script>
+</body>
+
+</html>

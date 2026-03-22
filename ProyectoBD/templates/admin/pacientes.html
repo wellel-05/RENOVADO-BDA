@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacientes - Admin ElderCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body class="app-layout">
+
+    {% from 'admin/_sidebar.html' import sidebar_admin %}
+    {{ sidebar_admin('pacientes') }}
+
+    <main class="main-content">
+        <header class="top-header">
+            <button class="icon-btn" id="menu-toggle" style="margin-right:15px;display:none;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">Pacientes</h1>
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" placeholder="Buscar paciente...">
+            </div>
+            <div class="header-actions">
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="icon-btn" title="Cerrar sesion">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="patients-container">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+            {% for cat, msg in mensajes %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Stats -->
+            <div class="stats-grid" style="margin-bottom:24px;">
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <span class="card-title">Total Pacientes</span>
+                        <i class="fa-solid fa-hospital-user card-icon"></i>
+                    </div>
+                    <div class="card-value">{{ pacientes|length }}</div>
+                    <div class="card-indicator text-green">
+                        <i class="fa-solid fa-database"></i> Registrados en BD
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario Registrar Paciente -->
+            <div class="card" style="margin-bottom:24px;">
+                <div class="section-header" style="margin-bottom:20px;">
+                    <h3 class="section-title">Registrar Nuevo Paciente</h3>
+                </div>
+                <form method="POST" action="{{ url_for('admin.admin_insertar_paciente') }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nombre *</label>
+                            <input type="text" name="nombre" class="form-input" placeholder="Nombre(s)" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Apellidos *</label>
+                            <input type="text" name="apellidos" class="form-input" placeholder="Apellidos" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fecha de Nacimiento * (min. 60 anos)</label>
+                            <input type="date" id="input_fecha_nac" name="fecha_nacimiento" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sexo *</label>
+                            <select name="sexo" class="form-input" required>
+                                <option value="">Selecciona...</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CURP</label>
+                            <input type="text" name="curp" class="form-input" placeholder="18 caracteres"
+                                maxlength="18">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefono</label>
+                            <input type="text" name="telefono" class="form-input" placeholder="55-0000-0000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cuidador Asignado</label>
+                            <select name="id_cuidador" class="form-input">
+                                <option value="">Sin cuidador</option>
+                                {% for c in cuidadores %}
+                                <option value="{{ c.id_cuidador }}">{{ c.nombre }} {{ c.apellidos }} ({{ c.turno }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Diagnostico Principal</label>
+                            <input type="text" name="diagnostico_principal" class="form-input"
+                                placeholder="Ej. Depresion leve">
+                        </div>
+                    </div>
+                    <div class="form-actions-right">
+                        <button type="submit" class="btn-action-sm btn-action-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Paciente
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabla de Pacientes -->
+            <div class="card">
+                <div class="section-header" style="margin-bottom:16px;">
+                    <h3 class="section-title">Listado de Pacientes</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Edad</th>
+                                <th>Sexo</th>
+                                <th>Diagnostico</th>
+                                <th>Cuidador</th>
+                                <th>Eliminar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if pacientes and pacientes|length > 0 %}
+                            {% for p in pacientes %}
+                            <tr>
+                                <td style="font-family:monospace;font-size:12px;color:#6B7280;">#{{ p.id_paciente }}
+                                </td>
+                                <td><strong>{{ p.nombre }} {{ p.apellidos }}</strong></td>
+                                <td>{{ p.edad }} anos</td>
+                                <td>
+                                    {% if p.sexo == 'F' %}<span class="badge badge-success">F</span>
+                                    {% else %}<span class="badge badge-warning">M</span>{% endif %}
+                                </td>
+                                <td>{{ p.diagnostico_principal or '—' }}</td>
+                                <td>{{ p.nombre_cuidador or 'Sin asignar' }}</td>
+                                <td>
+                                    <form method="POST"
+                                        action="{{ url_for('admin.admin_eliminar_paciente', id_paciente=p.id_paciente) }}"
+                                        onsubmit="return confirm('Eliminar paciente {{ p.nombre }}?');">
+                                        <button type="submit" class="btn-action-sm btn-action-danger">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align:center;color:#6B7280;padding:32px;">No hay pacientes
+                                    registrados.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Accion completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <div id="toast" class="toast">Accion completada</div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.getElementById('input_fecha_nac');
+            if (dateInput) {
+                const today = new Date();
+                // Restar 60 años al año actual
+                const maxYear = today.getFullYear() - 60;
+                // Formatear la fecha a YYYY-MM-DD (formato requerido por el input type="date")
+                // Se usa String.padStart(2, '0') para asegurar que el mes y el día tengan dos dígitos
+                const maxMonth = String(today.getMonth() + 1).padStart(2, '0');
+                const maxDay = String(today.getDate()).padStart(2, '0');
+                
+                const maxDateString = `${maxYear}-${maxMonth}-${maxDay}`;
+                
+                // Establecer el atributo 'max' en el input
+                dateInput.setAttribute('max', maxDateString);
+            }
+        });
+    </script>
+</body>
+
+</html>
